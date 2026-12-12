@@ -220,7 +220,18 @@
 }
 
 .cardMain {
+  flex: 1;
   min-width: 0;
+}
+
+.thumb,
+.thumbEmpty {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #efe9e1;
 }
 
 .itemTitle {

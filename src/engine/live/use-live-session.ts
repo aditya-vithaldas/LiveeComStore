@@ -336,9 +336,9 @@ export function useLiveSession(options: UseLiveSessionOptions) {
   }, [emit, stop]);
 
   /** Capture a JPEG frame from a <video>, scaled so its longest edge fits. */
-  const captureFrame = useCallback((video: HTMLVideoElement) => {
+  const captureFrame = useCallback((video: HTMLVideoElement, maxEdgeOverride?: number) => {
     if (!video.videoWidth || !video.videoHeight) return null;
-    const maxEdge = optionsRef.current.videoMaxEdge ?? 768;
+    const maxEdge = maxEdgeOverride ?? optionsRef.current.videoMaxEdge ?? 768;
     const scale = Math.min(1, maxEdge / Math.max(video.videoWidth, video.videoHeight));
 
     const canvas = frameCanvasRef.current ?? document.createElement("canvas");

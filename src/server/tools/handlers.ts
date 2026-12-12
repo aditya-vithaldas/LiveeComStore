@@ -1,6 +1,7 @@
 import { validate } from "@/engine/tools/validate";
 import type { PurposeManifest } from "@/purposes";
 import { scheduleEnrichment } from "@/server/jobs";
+import { attachPhotoFromFrame } from "@/server/photos";
 import {
   getItemRepository,
   listActiveItems,
@@ -14,6 +15,8 @@ export type ToolContext = {
   workspaceId: string;
   purpose: PurposeManifest;
   sessionId: string | null;
+  /** The camera frame the client captured with this call, if any. */
+  frame: Buffer | null;
 };
 
 export type ServerToolHandler = (
@@ -28,7 +31,7 @@ export type ServerToolHandler = (
  * because they go straight back into the model's context.
  */
 export const SERVER_TOOL_HANDLERS: Record<string, ServerToolHandler> = {
-  async addItem({ workspaceId, purpose }, args) {
+  async addItem({ workspaceId, purpose, frame }, args) {
     const { item, merged, identityChanged } = await recordSighting(
       getItemRepository(),
       { workspaceId, purposeId: purpose.id },
@@ -39,7 +42,8 @@ export const SERVER_TOOL_HANDLERS: Record<string, ServerToolHandler> = {
         attributes: (args.attributes as Record<string, unknown> | undefined) ?? {},
       },
     );
-    const current = identityChanged ? await scheduleEnrichment(purpose, item) : item;
+    let current = identityChanged ? await scheduleEnrichment(purpose, item) : item;
+    current = await attachPhotoFromFrame(current, frame, args.box);
     return { merged, item: summariseForAgent(current) };
   },
 

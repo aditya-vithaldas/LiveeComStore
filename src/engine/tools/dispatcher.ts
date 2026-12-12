@@ -16,7 +16,12 @@ export type ClientToolHandlers = Record<
 export function createToolDispatcher(
   purpose: PurposeManifest,
   clientHandlers: ClientToolHandlers,
-  options: { sessionId?: string; onServerResult?: (name: string, result: Record<string, unknown>) => void } = {},
+  options: {
+    sessionId?: string;
+    onServerResult?: (name: string, result: Record<string, unknown>) => void;
+    /** Return a base64 JPEG to send with a server tool call (e.g. for photo crops). */
+    attachFrame?: (toolName: string) => string | null;
+  } = {},
 ) {
   return async (call: FunctionCall): Promise<Record<string, unknown>> => {
     const name = call.name ?? "";
@@ -33,7 +38,12 @@ export function createToolDispatcher(
     const response = await fetch(`/api/tools/${encodeURIComponent(name)}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ purpose: purpose.id, sessionId: options.sessionId, args }),
+      body: JSON.stringify({
+        purpose: purpose.id,
+        sessionId: options.sessionId,
+        args,
+        frame: options.attachFrame?.(name) ?? undefined,
+      }),
     });
     const payload = (await response.json().catch(() => ({}))) as {
       result?: Record<string, unknown>;

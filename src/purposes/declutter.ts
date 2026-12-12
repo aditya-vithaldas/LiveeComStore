@@ -21,6 +21,7 @@ export const DECLUTTER_PURPOSE: PurposeManifest = {
   systemPrompt: [
     "You help someone declutter by looking through their phone camera and sorting objects into keep, sell, donate or recycle.",
     "For each distinct object they point at, call addItem with attributes.decision set to 'undecided', then ask them in a few words what they want to do and call updateItem with their decision.",
+    "Always pass box with where the object sits in the most recent frame; it is used to crop the item's photo.",
     "Only suggest a decision if they ask; never decide for them.",
     "Never state prices from memory. Use removeItem if they want something dropped and stopSession when they are done.",
   ].join(" "),

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { JsonSchema } from "@/engine/tools/json-schema";
 import { validate } from "@/engine/tools/validate";
 import { findTool, getPurpose } from "@/purposes";
+import { decodeFrame } from "@/server/photos";
 import { auditToolCall } from "@/server/tools/audit";
 import { SERVER_TOOL_HANDLERS } from "@/server/tools/handlers";
 import { resolveWorkspaceId } from "@/server/workspace";
@@ -13,6 +14,8 @@ type GatewayRequest = {
   purpose?: string;
   sessionId?: string;
   args?: Record<string, unknown>;
+  /** Base64 JPEG of the camera frame at call time, for photo crops. */
+  frame?: string;
 };
 
 /**
@@ -63,7 +66,8 @@ export async function POST(request: NextRequest, { params }: Context) {
   }
 
   try {
-    const result = await handler({ workspaceId, purpose, sessionId }, args);
+    const frame = decodeFrame(body.frame);
+    const result = await handler({ workspaceId, purpose, sessionId, frame }, args);
     await auditToolCall({
       at: new Date().toISOString(),
       workspaceId,

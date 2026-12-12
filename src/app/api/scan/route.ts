@@ -3,10 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getPurpose } from "@/purposes";
 import { getItemRepository, recordSighting, summariseForAgent } from "@/server/items";
 import { scheduleEnrichment } from "@/server/jobs";
+import { attachPhotoFromFrame, decodeFrame } from "@/server/photos";
 import { extractItemsFromFrame } from "@/server/vision/extract-items";
 import { resolveWorkspaceId } from "@/server/workspace";
-
-const MAX_FRAME_BYTES = 2 * 1024 * 1024;
 
 /** POST { purpose, image: base64 JPEG } → items recorded from one frame. */
 export async function POST(request: NextRequest) {
@@ -19,11 +18,12 @@ export async function POST(request: NextRequest) {
   if (!purpose?.usesCamera) {
     return NextResponse.json({ error: "Unknown or non-camera purpose." }, { status: 400 });
   }
-  if (typeof body?.image !== "string" || !body.image) {
-    return NextResponse.json({ error: "Missing image." }, { status: 400 });
-  }
-  if ((body.image.length * 3) / 4 > MAX_FRAME_BYTES) {
-    return NextResponse.json({ error: "Frame too large (max 2 MB)." }, { status: 413 });
+  const frame = decodeFrame(body?.image);
+  if (!frame || !body?.image) {
+    return NextResponse.json(
+      { error: "Missing or invalid image (JPEG, max 2 MB)." },
+      { status: 400 },
+    );
   }
 
   const workspaceId = resolveWorkspaceId(request);
@@ -43,7 +43,8 @@ export async function POST(request: NextRequest) {
           attributes: entry.attributes ?? {},
         },
       );
-      const current = identityChanged ? await scheduleEnrichment(purpose, item) : item;
+      let current = identityChanged ? await scheduleEnrichment(purpose, item) : item;
+      current = await attachPhotoFromFrame(current, frame, entry.box_2d);
       results.push({ merged, item: summariseForAgent(current) });
     }
     return NextResponse.json({ found: results.length, results });

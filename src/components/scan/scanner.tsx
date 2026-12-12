@@ -75,7 +75,13 @@ export function Scanner({ purposeId }: { purposeId: string }) {
             return { stopped: true };
           },
         },
-        { sessionId, onServerResult: () => void refreshItems() },
+        {
+          sessionId,
+          onServerResult: () => void refreshItems(),
+          // Send a sharper frame with addItem so the server can crop a photo.
+          attachFrame: (name) =>
+            name === "addItem" && videoRef.current ? live.captureFrame(videoRef.current, 1280) : null,
+        },
       ),
     // stopLive is stable enough for a dispatcher rebuilt per purpose/session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,7 +135,7 @@ export function Scanner({ purposeId }: { purposeId: string }) {
     if (!(await startCamera()) || !videoRef.current) return;
     // Give a freshly started camera a moment to expose its first frame.
     await new Promise((resolve) => window.setTimeout(resolve, 300));
-    const frame = live.captureFrame(videoRef.current);
+    const frame = live.captureFrame(videoRef.current, 1280);
     if (!frame) {
       setNotice("The camera isn't ready yet. Try again in a second.");
       return;
@@ -257,6 +263,12 @@ export function Scanner({ purposeId }: { purposeId: string }) {
             <ul className={styles.list}>
               {items.map((item) => (
                 <li key={item.id} className={styles.card}>
+                  {item.photos[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.photos[0]} alt="" className={styles.thumb} />
+                  ) : (
+                    <div className={styles.thumbEmpty} aria-hidden="true" />
+                  )}
                   <div className={styles.cardMain}>
                     <p className={styles.itemTitle}>{item.title}</p>
                     <p className={styles.itemMeta}>

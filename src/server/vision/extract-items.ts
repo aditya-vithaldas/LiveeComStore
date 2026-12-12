@@ -14,6 +14,8 @@ export type ExtractedItem = {
   category: string;
   confidence: number;
   attributes: Record<string, unknown>;
+  /** [ymin, xmin, ymax, xmax] scaled 0–1000. */
+  box_2d?: number[];
 };
 
 const DEFAULT_SCAN_MODEL = "gemini-2.5-flash";
@@ -55,6 +57,11 @@ export async function extractItemsFromFrame(
                 category: { type: "string" },
                 confidence: { type: "number", minimum: 0, maximum: 1 },
                 attributes: purpose.itemAttributesSchema ?? { type: "object" },
+                box_2d: {
+                  type: "array",
+                  items: { type: "integer" },
+                  description: "Bounding box [ymin, xmin, ymax, xmax] scaled 0-1000.",
+                },
               },
               required: ["title", "category", "confidence"],
             },

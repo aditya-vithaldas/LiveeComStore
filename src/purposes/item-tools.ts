@@ -31,6 +31,12 @@ export function addItemTool(attributesSchema: JsonSchema): ToolSpec {
             description: "How sure you are of the identification.",
           },
           attributes: attributesSchema,
+          box: {
+            type: "array",
+            items: { type: "integer", minimum: 0, maximum: 1000 },
+            description:
+              "Where the object is in the latest camera frame: [ymin, xmin, ymax, xmax] scaled 0-1000. Used to crop its photo.",
+          },
         },
         required: ["title", "category", "confidence"],
       },
