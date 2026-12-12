@@ -11,13 +11,23 @@ import type { Item, ItemPatch, ItemScope } from "./types";
  */
 export class FileItemRepository implements ItemRepository {
   private items: Map<string, Item> | null = null;
+  private loadedMtimeMs = 0;
   private writeChain: Promise<void> = Promise.resolve();
 
   constructor(private readonly filePath: string) {}
 
+  /** Reload when another process (or a manual edit) changed the file. */
   private async load() {
-    if (this.items) return this.items;
+    if (this.items) {
+      const mtimeMs = await fs
+        .stat(this.filePath)
+        .then((stat) => stat.mtimeMs)
+        .catch(() => 0);
+      if (mtimeMs <= this.loadedMtimeMs) return this.items;
+      await this.writeChain;
+    }
     try {
+      this.loadedMtimeMs = (await fs.stat(this.filePath)).mtimeMs;
       const raw = await fs.readFile(this.filePath, "utf8");
       const parsed = JSON.parse(raw) as Item[];
       this.items = new Map(
@@ -37,6 +47,7 @@ export class FileItemRepository implements ItemRepository {
         const temp = `${this.filePath}.tmp`;
         await fs.writeFile(temp, snapshot, "utf8");
         await fs.rename(temp, this.filePath);
+        this.loadedMtimeMs = (await fs.stat(this.filePath)).mtimeMs;
       })
       .catch((error) => {
         console.error("[items] failed to persist", error);
@@ -52,6 +63,13 @@ export class FileItemRepository implements ItemRepository {
           item.workspaceId === scope.workspaceId &&
           (!scope.purposeId || item.purposeId === scope.purposeId),
       )
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  async listListed() {
+    const items = await this.load();
+    return [...items.values()]
+      .filter((item) => item.status === "listed")
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 

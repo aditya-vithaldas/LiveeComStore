@@ -10,4 +10,6 @@ export interface ItemRepository {
   get(workspaceId: string, id: string): Promise<Item | null>;
   insert(item: Item): Promise<Item>;
   update(workspaceId: string, id: string, patch: ItemPatch): Promise<Item | null>;
+  /** Items listed for sale, across all workspaces (the public catalogue). */
+  listListed(): Promise<Item[]>;
 }

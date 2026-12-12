@@ -5,10 +5,11 @@ import type { Item } from "@/server/items/types";
 
 import { InProcessJobQueue, type JobQueue } from "./queue";
 
-let queue: JobQueue | null = null;
+// One queue per process, shared across Next.js module graphs.
+const globalQueue = globalThis as typeof globalThis & { __jobQueue?: JobQueue };
 
 function getQueue(): JobQueue {
-  if (queue) return queue;
+  if (globalQueue.__jobQueue) return globalQueue.__jobQueue;
   const created = new InProcessJobQueue();
 
   created.register("enrich:pricing", async (payload) => {
@@ -40,7 +41,7 @@ function getQueue(): JobQueue {
     }
   });
 
-  queue = created;
+  globalQueue.__jobQueue = created;
   return created;
 }
 

@@ -136,6 +136,7 @@ function SearchSidebar({
           <option value="all">All</option>
           <option value="fashion">Fashion</option>
           <option value="electronics">Electronics</option>
+          <option value="preloved">Pre-loved</option>
         </select>
       </label>
 

@@ -16,6 +16,7 @@ export default function HomePage() {
   const electronicsProducts = products.filter(
     (product) => product.division === "electronics",
   );
+  const prelovedProducts = products.filter((product) => product.division === "preloved");
   const featuredProducts = [...products.filter((product) => product.featured), ...products].slice(
     0,
     8,
@@ -92,6 +93,32 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {prelovedProducts.length ? (
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <h2>Pre-loved from local sellers</h2>
+            <Link
+              href={buildSearchHref("", {
+                division: "preloved",
+                category: "all",
+                brand: "all",
+                availability: "all",
+                minPrice: null,
+                maxPrice: null,
+                tags: [],
+              })}
+            >
+              View all
+            </Link>
+          </div>
+          <div className={styles.gridFour}>
+            {prelovedProducts.slice(0, 4).map((product) => (
+              <MerchCard key={product.id} product={product} href={`/product/${product.id}`} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.section}>
         <div className={styles.sectionHeader}>

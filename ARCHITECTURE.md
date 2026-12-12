@@ -45,6 +45,10 @@ gateway, item store, jobs and connectors are shared.
 7. **Slow work is asynchronous and idempotent.** Tool calls return in
    milliseconds; enrichers run as jobs and report state per item.
 8. **Publishing is a user action.** Connectors are never model tools.
+9. **Two-sided by default.** The storefront is itself a connector: a seller
+   lists a scanned item at an asking price, it appears in the store's
+   pre-loved department (search, voice tools and product pages treat it like
+   any product), and buying it marks the item sold for the seller.
 
 ## Code map
 
@@ -59,6 +63,8 @@ gateway, item store, jobs and connectors are shared.
 | `src/server/enrichers/` | Pricing providers |
 | `src/server/connectors/` | Marketplace connectors |
 | `src/server/vision/` | One-shot frame extraction with structured output |
+| `src/server/photos/` | Photo crops from camera frames (Gemini 0–1000 boxes) and the photo store |
+| `src/server/marketplace/` | Listed items as store products for the pre-loved department |
 | `src/components/scan/` | Scanner UI shared by camera purposes |
 | `db/schema.sql` | Target Postgres + pgvector schema |
 
@@ -77,6 +83,9 @@ Camera purposes get `/scan/<id>` automatically.
 | Now (single instance) | Next |
 | --- | --- |
 | File item store in `.data/` | Postgres adapter for `ItemRepository` using `db/schema.sql`; pgvector for dedupe |
+| Photos in `.data/photos`, served by `/api/photos` | Cloud Storage bucket behind `PhotoStore`, served directly |
+| Store in USD only; sellers type a dollar price | Store currency per market; convert pricing estimates for the suggested price |
+| Orders just mark items sold | Payments, seller payouts and notifications |
 | In-process job queue | Cloud Tasks or Pub/Sub behind `JobQueue`; pending jobs survive restarts |
 | `x-workspace-id` header / demo workspace | Auth (users, workspaces, roles); workspace from the verified session |
 | Title-based dedupe | Image embeddings of item crops |

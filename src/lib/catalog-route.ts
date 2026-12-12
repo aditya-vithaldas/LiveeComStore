@@ -31,6 +31,7 @@ export function parseSearchRouteState(
       division:
         division === "fashion" ||
         division === "electronics" ||
+        division === "preloved" ||
         division === "all"
           ? division
           : "all",

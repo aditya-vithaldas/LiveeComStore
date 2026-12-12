@@ -5,6 +5,7 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { StorefrontProvider } from "@/components/storefront-provider";
 import { StorefrontLoadingShell, StorefrontShell } from "@/components/storefront-shell";
 import { getCatalogProducts } from "@/lib/catalog";
+import { getMarketplaceProducts } from "@/server/marketplace";
 
 import "./globals.css";
 
@@ -30,7 +31,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const products = await getCatalogProducts();
+  // Pre-loved listings from sellers' scans sit alongside the catalogue.
+  const [catalog, marketplace] = await Promise.all([
+    getCatalogProducts(),
+    getMarketplaceProducts(),
+  ]);
+  const products = [...marketplace, ...catalog];
 
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>

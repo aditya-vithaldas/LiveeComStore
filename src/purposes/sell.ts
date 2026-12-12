@@ -34,5 +34,5 @@ export const SELL_PURPOSE: PurposeManifest = {
   usesCamera: true,
   itemAttributesSchema: SELL_ATTRIBUTES,
   enrichers: ["pricing"],
-  publishTargets: ["manual"],
+  publishTargets: ["storefront", "manual"],
 };

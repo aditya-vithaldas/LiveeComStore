@@ -6,13 +6,15 @@ import type { ItemRepository } from "./repository";
 export * from "./service";
 export type * from "./types";
 
-let repository: ItemRepository | null = null;
+// Next.js loads server code into separate module graphs (pages vs route
+// handlers), so module-level singletons aren't shared. Keep one per process.
+const globalStore = globalThis as typeof globalThis & { __itemRepository?: ItemRepository };
 
 /** The configured item store. Swap the adapter here when Postgres lands. */
 export function getItemRepository(): ItemRepository {
-  if (!repository) {
+  if (!globalStore.__itemRepository) {
     const dataDir = process.env.DATA_DIR ?? path.join(process.cwd(), ".data");
-    repository = new FileItemRepository(path.join(dataDir, "items.json"));
+    globalStore.__itemRepository = new FileItemRepository(path.join(dataDir, "items.json"));
   }
-  return repository;
+  return globalStore.__itemRepository;
 }

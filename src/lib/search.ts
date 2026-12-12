@@ -267,6 +267,19 @@ function buildQueryProfile(searchTerm: string): QueryProfile {
     addPreferredCategories(["mobile-accessories"]);
   }
 
+  // "used headphones", "second-hand jacket": search pre-loved listings, whose
+  // categories are free-form, instead of the catalogue category guesses above.
+  if (
+    hasToken("used", "preloved", "secondhand") ||
+    queryIncludes("second hand", "pre loved", "pre-loved", "second-hand")
+  ) {
+    applyDivision("preloved");
+    profile.allowedCategorySlugs = null;
+    profile.weightedTokens = profile.weightedTokens.filter(
+      (token) => !["used", "preloved", "secondhand", "second", "hand", "pre", "loved"].includes(token),
+    );
+  }
+
   return profile;
 }
 

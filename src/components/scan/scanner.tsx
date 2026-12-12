@@ -14,6 +14,96 @@ import styles from "./scanner.module.css";
 
 type PublicItem = Omit<Item, "embedding">;
 
+/** Must match STORE_CURRENCY in server/connectors/storefront.ts. */
+const STORE_CURRENCY = "USD";
+
+/**
+ * Seller controls for one item: set an asking price and list it in the
+ * voice storefront, see it there, or take it down.
+ */
+function StoreListing({ item, onChange }: { item: PublicItem; onChange: () => void }) {
+  const suggested =
+    item.listingPrice?.amount ??
+    (item.price?.currency === STORE_CURRENCY ? item.price.median : undefined);
+  const [price, setPrice] = useState(suggested ? String(suggested) : "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (item.status === "sold") {
+    return <p className={styles.sold}>Sold in the store</p>;
+  }
+
+  if (item.status === "listed" && item.listings.storefront) {
+    return (
+      <div className={styles.listed}>
+        <span>
+          In store at {formatMoney(item.listingPrice?.amount ?? 0, STORE_CURRENCY)} ·{" "}
+          <Link href={`/product/${item.listings.storefront}`}>View</Link>
+        </span>
+        <button
+          type="button"
+          className={styles.linkButton}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            await fetch(`/api/items/${item.id}/publish?connector=storefront`, { method: "DELETE" });
+            setBusy(false);
+            onChange();
+          }}
+        >
+          Unlist
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className={styles.listForm}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const amount = Number(price);
+        if (!price.trim() || !Number.isFinite(amount) || amount <= 0) {
+          setError("Enter an asking price first.");
+          return;
+        }
+        setBusy(true);
+        setError(null);
+        const response = await fetch(`/api/items/${item.id}/publish`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ connector: "storefront", price: amount }),
+        });
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setBusy(false);
+        if (!response.ok) {
+          setError(payload.error ?? "Couldn't list it. Try again.");
+          return;
+        }
+        onChange();
+      }}
+    >
+      <label className={styles.priceField}>
+        <span>$</span>
+        <input
+          inputMode="decimal"
+          placeholder="Price"
+          value={price}
+          onChange={(event) => {
+            setPrice(event.target.value);
+            setError(null);
+          }}
+          aria-label={`Asking price for ${item.title} in US dollars`}
+        />
+      </label>
+      <button type="submit" className={styles.listButton} disabled={busy}>
+        {busy ? "Listing…" : "List in store"}
+      </button>
+      {error ? <p className={styles.listError}>{error}</p> : null}
+    </form>
+  );
+}
+
 const STATUS_LABEL: Record<string, string> = {
   idle: "Off",
   connecting: "Connecting…",
@@ -24,7 +114,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 function formatMoney(value: number, currency: string) {
-  return new Intl.NumberFormat("en-DE", {
+  return new Intl.NumberFormat(currency === "USD" ? "en-US" : "de-DE", {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -275,13 +365,19 @@ export function Scanner({ purposeId }: { purposeId: string }) {
                       {[
                         item.category,
                         ...Object.entries(item.attributes)
-                          .filter(([, value]) => typeof value === "string" && value !== "unknown")
+                          .filter(
+                            ([key, value]) =>
+                              key !== "reason" && typeof value === "string" && value !== "unknown",
+                          )
                           .slice(0, 3)
                           .map(([, value]) => value as string),
                       ].join(" · ")}
                     </p>
                     {typeof item.attributes.reason === "string" ? (
                       <p className={styles.itemReason}>{item.attributes.reason}</p>
+                    ) : null}
+                    {purpose.publishTargets.includes("storefront") ? (
+                      <StoreListing item={item} onChange={() => void refreshItems()} />
                     ) : null}
                   </div>
                   <div className={styles.cardSide}>

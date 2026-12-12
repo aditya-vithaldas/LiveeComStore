@@ -35,6 +35,8 @@ export type Item = {
   /** How many times the item has been seen (frames, sessions). */
   sightings: number;
   price?: PriceEstimate;
+  /** Asking price set by the seller when listing in the storefront. */
+  listingPrice?: { amount: number; currency: string };
   /** Progress of each background enricher, e.g. { pricing: "done" }. */
   enrichment: Record<string, EnrichmentState>;
   /** Marketplace listing ids by connector id. */
@@ -58,5 +60,5 @@ export type NewItemInput = {
 };
 
 export type ItemPatch = Partial<
-  Pick<Item, "title" | "category" | "status" | "attributes" | "photos" | "price" | "listings" | "enrichment" | "confidence" | "embedding" | "sightings">
+  Pick<Item, "title" | "category" | "status" | "attributes" | "photos" | "price" | "listingPrice" | "listings" | "enrichment" | "confidence" | "embedding" | "sightings">
 >;

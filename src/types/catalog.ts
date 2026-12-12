@@ -1,4 +1,4 @@
-export type StoreDivision = "fashion" | "electronics";
+export type StoreDivision = "fashion" | "electronics" | "preloved";
 
 export type AvailabilityFilter = "all" | "in-stock";
 

@@ -280,3 +280,86 @@
     font-size: 1.9rem;
   }
 }
+
+.listForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.priceField {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(27, 26, 24, 0.16);
+  background: #fbf9f6;
+}
+
+.priceField input {
+  width: 72px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  outline: none;
+}
+
+.listButton {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #1b1a18;
+  color: #f7f3ee;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.listButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.listError {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  color: #a82d2d;
+}
+
+.listed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: #1f7a4c;
+  font-weight: 600;
+}
+
+.listed a {
+  text-decoration: underline;
+}
+
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 400;
+  color: rgba(27, 26, 24, 0.55);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sold {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(27, 26, 24, 0.6);
+}

@@ -37,12 +37,12 @@ export class FilePhotoStore implements PhotoStore {
   }
 }
 
-let store: PhotoStore | null = null;
+const globalStore = globalThis as typeof globalThis & { __photoStore?: PhotoStore };
 
 export function getPhotoStore(): PhotoStore {
-  if (!store) {
+  if (!globalStore.__photoStore) {
     const dataDir = process.env.DATA_DIR ?? path.join(process.cwd(), ".data");
-    store = new FilePhotoStore(path.join(dataDir, "photos"));
+    globalStore.__photoStore = new FilePhotoStore(path.join(dataDir, "photos"));
   }
-  return store;
+  return globalStore.__photoStore;
 }

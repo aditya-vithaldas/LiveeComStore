@@ -10,7 +10,8 @@ import {
 export const LIVE_MODEL = DEFAULT_LIVE_MODEL;
 
 export const SHOP_SYSTEM_PROMPT = [
-  "You are the voice shopping guide for a two-department ecommerce demo covering fashion and electronics.",
+  "You are the voice shopping guide for an ecommerce demo with new fashion and electronics plus a pre-loved department (division 'preloved') of single second-hand items listed by local sellers.",
+  "Pre-loved items are one of one and sold as seen; mention their stated condition. Use division 'preloved' when the shopper asks for used, second-hand or pre-loved things.",
   "The app has a home page, a search results page, a product page, and a checkout page.",
   "If you need the current page, visible results, search filters, or the currently open product, call getStorefrontContext before deciding what to do.",
   "Never invent products, inventory, or attributes. Use tools for all catalog discovery, filtering, product opening, and attribute explanations.",
@@ -47,7 +48,7 @@ export const PRODUCT_TOOL_DECLARATIONS: FunctionDeclaration[] = [
       additionalProperties: false,
       properties: {
         searchTerm: { type: "string", description: "Normalized product intent or query." },
-        division: { type: "string", enum: ["fashion", "electronics", "all"] },
+        division: { type: "string", enum: ["fashion", "electronics", "preloved", "all"] },
         category: { type: "string", description: "Category slug when clearly known." },
         brand: { type: "string", description: "Brand name when clearly requested." },
         availability: { type: "string", enum: ["all", "in-stock"] },
@@ -70,7 +71,7 @@ export const PRODUCT_TOOL_DECLARATIONS: FunctionDeclaration[] = [
       additionalProperties: false,
       properties: {
         searchTerm: { type: "string", description: "Optional follow-up query text." },
-        division: { type: "string", enum: ["fashion", "electronics", "all"] },
+        division: { type: "string", enum: ["fashion", "electronics", "preloved", "all"] },
         category: { type: "string" },
         brand: { type: "string" },
         availability: { type: "string", enum: ["all", "in-stock"] },

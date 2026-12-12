@@ -10,7 +10,10 @@ const CONDITION_TEXT: Record<string, string> = {
   poor: "Well used; see photos.",
 };
 
-export function buildListingDraft(item: Item): ListingDraft {
+export function buildListingDraft(
+  item: Item,
+  price?: { amount: number; currency: string } | null,
+): ListingDraft {
   const condition =
     typeof item.attributes.condition === "string" ? CONDITION_TEXT[item.attributes.condition] : undefined;
   const lines = [
@@ -24,7 +27,8 @@ export function buildListingDraft(item: Item): ListingDraft {
   return {
     title: item.title.slice(0, 80),
     description: lines.join("\n"),
-    price: item.price ? { amount: item.price.median, currency: item.price.currency } : null,
+    price:
+      price ?? (item.price ? { amount: item.price.median, currency: item.price.currency } : null),
   };
 }
 
@@ -36,7 +40,13 @@ export function buildListingDraft(item: Item): ListingDraft {
 export const MANUAL_CONNECTOR: MarketplaceConnector = {
   id: "manual",
   name: "Copy-paste listing",
-  async publish(item) {
-    return { listingId: `manual:${item.id}`, draft: buildListingDraft(item) };
+  async publish(item, input) {
+    const price =
+      input.price && item.price ? { amount: input.price, currency: item.price.currency } : null;
+    return {
+      listingId: `manual:${item.id}`,
+      draft: buildListingDraft(item, price),
+      status: "ready",
+    };
   },
 };
