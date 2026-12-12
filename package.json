@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@google/genai": "^1.47.0",
@@ -21,6 +22,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
     "playwright-core": "^1.58.2",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

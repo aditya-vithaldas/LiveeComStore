@@ -1,15 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import { findDuplicate, mergeSighting } from "./dedupe";
 import type { ItemRepository } from "./repository";
 import type { Item, ItemPatch, ItemScope, NewItemInput } from "./types";
 
 /**
  * Item use cases shared by the tool gateway, the REST routes and workers.
  */
-
-function normaliseTitle(title: string) {
-  return title.trim().toLowerCase().replace(/\s+/g, " ");
-}
 
 export type SightingResult = { item: Item; merged: boolean };
 
@@ -22,18 +19,14 @@ export async function recordSighting(
   scope: Required<ItemScope>,
   input: NewItemInput,
 ): Promise<SightingResult> {
-  const existing = (await repository.list(scope)).find(
-    (item) =>
-      item.status !== "removed" &&
-      normaliseTitle(item.title) === normaliseTitle(input.title),
-  );
+  const existing = findDuplicate(await repository.list(scope), input);
 
   if (existing) {
-    const updated = await repository.update(scope.workspaceId, existing.id, {
-      attributes: { ...existing.attributes, ...input.attributes },
-      confidence: Math.max(existing.confidence, input.confidence),
-      sightings: existing.sightings + 1,
-    });
+    const updated = await repository.update(
+      scope.workspaceId,
+      existing.id,
+      mergeSighting(existing, input),
+    );
     return { item: updated ?? existing, merged: true };
   }
 
