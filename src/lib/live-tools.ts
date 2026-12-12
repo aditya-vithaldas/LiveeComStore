@@ -1,15 +1,15 @@
+import type { FunctionDeclaration, LiveConnectConfig } from "@google/genai";
+
 import {
-  ActivityHandling,
-  Modality,
-  ThinkingLevel,
-  TurnCoverage,
-  type FunctionDeclaration,
-  type LiveConnectConfig,
-} from "@google/genai";
+  DEFAULT_LIVE_MODEL,
+  buildClientLiveConfig,
+  buildTokenConstraintConfig,
+  type LiveAgentSpec,
+} from "@/engine/live/config";
 
-export const LIVE_MODEL = "gemini-3.1-flash-live-preview";
+export const LIVE_MODEL = DEFAULT_LIVE_MODEL;
 
-const LIVE_SYSTEM_PROMPT = [
+export const SHOP_SYSTEM_PROMPT = [
   "You are the voice shopping guide for a two-department ecommerce demo covering fashion and electronics.",
   "The app has a home page, a search results page, a product page, and a checkout page.",
   "If you need the current page, visible results, search filters, or the currently open product, call getStorefrontContext before deciding what to do.",
@@ -188,51 +188,17 @@ export const PRODUCT_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
 ];
 
-const BASE_LIVE_CONFIG: LiveConnectConfig = {
-  responseModalities: [Modality.AUDIO],
-  systemInstruction: {
-    role: "system",
-    parts: [{ text: LIVE_SYSTEM_PROMPT }],
-  },
-  tools: [{ functionDeclarations: PRODUCT_TOOL_DECLARATIONS }],
-  inputAudioTranscription: {},
-  outputAudioTranscription: {},
-  realtimeInputConfig: {
-    activityHandling: ActivityHandling.START_OF_ACTIVITY_INTERRUPTS,
-    turnCoverage: TurnCoverage.TURN_INCLUDES_ONLY_ACTIVITY,
-  },
-  speechConfig: {
-    voiceConfig: {
-      prebuiltVoiceConfig: {
-        voiceName: "Kore",
-      },
-    },
-  },
-  thinkingConfig: {
-    thinkingLevel: ThinkingLevel.LOW,
-  },
-  temperature: 0.3,
-  maxOutputTokens: 256,
+export const SHOP_AGENT_SPEC: LiveAgentSpec = {
+  systemPrompt: SHOP_SYSTEM_PROMPT,
+  functionDeclarations: PRODUCT_TOOL_DECLARATIONS,
 };
 
 export function buildLiveConnectConfig(
   resumptionHandle?: string,
 ): LiveConnectConfig {
-  return {
-    ...BASE_LIVE_CONFIG,
-    sessionResumption: resumptionHandle ? { handle: resumptionHandle } : {},
-    contextWindowCompression: {
-      triggerTokens: "22000",
-      slidingWindow: {
-        targetTokens: "11000",
-      },
-    },
-  };
+  return buildClientLiveConfig(SHOP_AGENT_SPEC, resumptionHandle);
 }
 
 export function getTokenConstraintConfig(): LiveConnectConfig {
-  return {
-    ...BASE_LIVE_CONFIG,
-    sessionResumption: {},
-  };
+  return buildTokenConstraintConfig(SHOP_AGENT_SPEC);
 }
