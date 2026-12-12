@@ -163,7 +163,7 @@ export function Scanner({ purposeId }: { purposeId: string }) {
 
   // Pick up items and prices written by tools and background jobs.
   useEffect(() => {
-    if (!live.isActive && !items.some((item) => !item.price)) return;
+    if (!live.isActive && !items.some((item) => item.enrichment?.pricing === "pending")) return;
     const timer = window.setInterval(() => void refreshItems(), 5000);
     return () => window.clearInterval(timer);
   }, [live.isActive, items, refreshItems]);
@@ -276,7 +276,9 @@ export function Scanner({ purposeId }: { purposeId: string }) {
                     <p className={styles.price}>
                       {item.price
                         ? `${formatMoney(item.price.low, item.price.currency)}–${formatMoney(item.price.high, item.price.currency)}`
-                        : "Pricing…"}
+                        : item.enrichment?.pricing === "pending"
+                          ? "Pricing…"
+                          : "No price yet"}
                     </p>
                     {item.price ? (
                       <p className={styles.priceSource}>

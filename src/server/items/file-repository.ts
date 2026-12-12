@@ -20,7 +20,9 @@ export class FileItemRepository implements ItemRepository {
     try {
       const raw = await fs.readFile(this.filePath, "utf8");
       const parsed = JSON.parse(raw) as Item[];
-      this.items = new Map(parsed.map((item) => [item.id, item]));
+      this.items = new Map(
+        parsed.map((item) => [item.id, { ...item, enrichment: item.enrichment ?? {} }]),
+      );
     } catch {
       this.items = new Map();
     }

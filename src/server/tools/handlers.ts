@@ -1,5 +1,6 @@
 import { validate } from "@/engine/tools/validate";
 import type { PurposeManifest } from "@/purposes";
+import { scheduleEnrichment } from "@/server/jobs";
 import {
   getItemRepository,
   listActiveItems,
@@ -28,7 +29,7 @@ export type ServerToolHandler = (
  */
 export const SERVER_TOOL_HANDLERS: Record<string, ServerToolHandler> = {
   async addItem({ workspaceId, purpose }, args) {
-    const { item, merged } = await recordSighting(
+    const { item, merged, identityChanged } = await recordSighting(
       getItemRepository(),
       { workspaceId, purposeId: purpose.id },
       {
@@ -38,10 +39,12 @@ export const SERVER_TOOL_HANDLERS: Record<string, ServerToolHandler> = {
         attributes: (args.attributes as Record<string, unknown> | undefined) ?? {},
       },
     );
-    return { merged, item: summariseForAgent(item) };
+    const current = identityChanged ? await scheduleEnrichment(purpose, item) : item;
+    return { merged, item: summariseForAgent(current) };
   },
 
   async updateItem({ workspaceId, purpose }, args) {
+    const before = await getItemRepository().get(workspaceId, args.itemId as string);
     if (args.attributes && purpose.itemAttributesSchema) {
       const problems = validate(args.attributes, purpose.itemAttributesSchema, "attributes");
       if (problems.length) return { error: `Invalid arguments: ${problems.join("; ")}` };
@@ -51,7 +54,10 @@ export const SERVER_TOOL_HANDLERS: Record<string, ServerToolHandler> = {
       category: args.category as string | undefined,
       attributes: args.attributes as Record<string, unknown> | undefined,
     });
-    return item ? { item: summariseForAgent(item) } : { error: "No item with that itemId." };
+    if (!item) return { error: "No item with that itemId." };
+    const current =
+      before && before.title !== item.title ? await scheduleEnrichment(purpose, item) : item;
+    return { item: summariseForAgent(current) };
   },
 
   async removeItem({ workspaceId }, args) {

@@ -17,6 +17,8 @@ export type PriceEstimate = {
   fetchedAt: string;
 };
 
+export type EnrichmentState = "pending" | "done" | "unavailable" | "failed";
+
 export type Item = {
   id: string;
   workspaceId: string;
@@ -33,6 +35,8 @@ export type Item = {
   /** How many times the item has been seen (frames, sessions). */
   sightings: number;
   price?: PriceEstimate;
+  /** Progress of each background enricher, e.g. { pricing: "done" }. */
+  enrichment: Record<string, EnrichmentState>;
   /** Marketplace listing ids by connector id. */
   listings: Record<string, string>;
   createdAt: string;
@@ -54,5 +58,5 @@ export type NewItemInput = {
 };
 
 export type ItemPatch = Partial<
-  Pick<Item, "title" | "category" | "status" | "attributes" | "photos" | "price" | "listings" | "confidence" | "embedding" | "sightings">
+  Pick<Item, "title" | "category" | "status" | "attributes" | "photos" | "price" | "listings" | "enrichment" | "confidence" | "embedding" | "sightings">
 >;

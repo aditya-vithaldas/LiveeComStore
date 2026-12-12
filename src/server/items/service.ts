@@ -8,7 +8,12 @@ import type { Item, ItemPatch, ItemScope, NewItemInput } from "./types";
  * Item use cases shared by the tool gateway, the REST routes and workers.
  */
 
-export type SightingResult = { item: Item; merged: boolean };
+export type SightingResult = {
+  item: Item;
+  merged: boolean;
+  /** True when the item is new or its title changed (re-run enrichers). */
+  identityChanged: boolean;
+};
 
 /**
  * Record that an object was seen. If the same item already exists it is
@@ -27,7 +32,8 @@ export async function recordSighting(
       existing.id,
       mergeSighting(existing, input),
     );
-    return { item: updated ?? existing, merged: true };
+    const item = updated ?? existing;
+    return { item, merged: true, identityChanged: item.title !== existing.title };
   }
 
   const now = new Date().toISOString();
@@ -43,11 +49,12 @@ export async function recordSighting(
     embedding: input.embedding,
     confidence: input.confidence,
     sightings: 1,
+    enrichment: {},
     listings: {},
     createdAt: now,
     updatedAt: now,
   };
-  return { item: await repository.insert(item), merged: false };
+  return { item: await repository.insert(item), merged: false, identityChanged: true };
 }
 
 export async function updateItem(
@@ -94,7 +101,9 @@ export function summariseForAgent(item: Item) {
           currency: item.price.currency,
           source: item.price.source,
         }
-      : "pending",
+      : item.enrichment.pricing === "pending"
+        ? "pending"
+        : "not available",
   };
 }
 

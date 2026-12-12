@@ -16,6 +16,7 @@ function item(overrides: Partial<Item>): Item {
     photos: [],
     confidence: 0.7,
     sightings: 1,
+    enrichment: {},
     listings: {},
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",

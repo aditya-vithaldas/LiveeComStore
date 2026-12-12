@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getPurpose } from "@/purposes";
 import { getItemRepository, recordSighting, summariseForAgent } from "@/server/items";
+import { scheduleEnrichment } from "@/server/jobs";
 import { extractItemsFromFrame } from "@/server/vision/extract-items";
 import { resolveWorkspaceId } from "@/server/workspace";
 
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
     const repository = getItemRepository();
     const results = [];
     for (const entry of extracted) {
-      const { item, merged } = await recordSighting(
+      const { item, merged, identityChanged } = await recordSighting(
         repository,
         { workspaceId, purposeId: purpose.id },
         {
@@ -42,7 +43,8 @@ export async function POST(request: NextRequest) {
           attributes: entry.attributes ?? {},
         },
       );
-      results.push({ merged, item: summariseForAgent(item) });
+      const current = identityChanged ? await scheduleEnrichment(purpose, item) : item;
+      results.push({ merged, item: summariseForAgent(current) });
     }
     return NextResponse.json({ found: results.length, results });
   } catch (error) {
