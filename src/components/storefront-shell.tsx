@@ -62,6 +62,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
               <Link href="/">Home</Link>
               <Link href="/search">Search</Link>
               <Link href="/bag">Bag ({bagCount})</Link>
+              <Link href="/scan/sell">Sell</Link>
             </nav>
           </div>
 
