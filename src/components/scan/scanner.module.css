@@ -127,6 +127,7 @@
 .secondary,
 .stop {
   flex: 1;
+  font-family: inherit;
   padding: 13px 16px;
   border-radius: 12px;
   border: none;
@@ -244,6 +245,7 @@
 }
 
 .remove {
+  font-family: inherit;
   margin-top: 6px;
   padding: 0;
   border: none;

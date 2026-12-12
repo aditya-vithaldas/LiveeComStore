@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { useStorefront } from "@/components/storefront-provider";
@@ -23,6 +24,8 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
     stopSession,
     clearDebugEvents,
   } = useStorefront();
+  // Scan pages run their own camera session; hide the store's voice chrome there.
+  const onScanPage = usePathname()?.startsWith("/scan/") ?? false;
   const [debugOpen, setDebugOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [starterHintDismissed, setStarterHintDismissed] = useState(false);
@@ -66,6 +69,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
+          {onScanPage ? null : (
           <div className={styles.controls}>
             <StatusDot status={status} />
             <div className={styles.startButtonWrap}>
@@ -111,14 +115,18 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
               Stop
             </button>
           </div>
+          )}
         </div>
 
-        <p className={styles.liveLine}>{liveUserCaption || "\u00A0"}</p>
+        {onScanPage ? null : (
+          <p className={styles.liveLine}>{liveUserCaption || "\u00A0"}</p>
+        )}
         {error ? <p className={styles.errorLine}>{error}</p> : null}
       </header>
 
       <main className={styles.main}>{children}</main>
 
+      {onScanPage ? null : (
       <section className={styles.debugPanel}>
         <div className={styles.debugHeader}>
           <div>
@@ -246,6 +254,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
           </>
         ) : null}
       </section>
+      )}
     </div>
   );
 }
