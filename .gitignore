@@ -42,3 +42,4 @@ next-env.d.ts
 
 # local item store
 .data/
+!.env.example

@@ -1,4 +1,20 @@
-# Audio Commerce Live
+# Shelf to Sell
+
+Voice and camera platform for buying and selling things. One engine runs
+several **purposes**:
+
+- **Shop** – the voice storefront (search, filter, bag, checkout by voice).
+- **Shelf to sell** – point your camera at a shelf and get a priced list of
+  what's worth selling (`/scan/sell`).
+- **Home inventory** – record what you own, room by room (`/scan/inventory`).
+- **Declutter** – sort what you see into keep, sell, donate or recycle
+  (`/scan/declutter`).
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together and how to
+add a purpose. Copy `.env.example` to `.env.local` for configuration.
+`npm test` runs the unit tests.
+
+## The voice storefront
 
 Voice-first ecommerce demo built with Next.js and Gemini Live. The homepage shows a start/stop session bar, featured recommendations, a searchable 50-product catalog across fashion and electronics, a live transcript, and a product detail panel that can be driven by either clicks or voice commands.
 
