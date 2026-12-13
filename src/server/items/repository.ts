@@ -12,4 +12,6 @@ export interface ItemRepository {
   update(workspaceId: string, id: string, patch: ItemPatch): Promise<Item | null>;
   /** Items listed for sale, across all workspaces (the public catalogue). */
   listListed(): Promise<Item[]>;
+  /** The item a photo URL belongs to, in any workspace. For access checks only. */
+  findByPhoto(url: string): Promise<Item | null>;
 }

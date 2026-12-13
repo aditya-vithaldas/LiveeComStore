@@ -11,7 +11,7 @@ several **purposes**:
   (`/scan/declutter`).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together and how to
-add a purpose. Copy `.env.example` to `.env.local` for configuration.
+add a purpose, and [SECURITY.md](SECURITY.md) for the security model. Copy `.env.example` to `.env.local` for configuration.
 `npm test` runs the unit tests.
 
 ## The voice storefront

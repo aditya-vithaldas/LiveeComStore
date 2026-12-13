@@ -53,8 +53,8 @@ export async function extractItemsFromFrame(
             items: {
               type: "object",
               properties: {
-                title: { type: "string" },
-                category: { type: "string" },
+                title: { type: "string", maxLength: 120 },
+                category: { type: "string", maxLength: 60 },
                 confidence: { type: "number", minimum: 0, maximum: 1 },
                 attributes: purpose.itemAttributesSchema ?? { type: "object" },
                 box_2d: {
@@ -74,8 +74,17 @@ export async function extractItemsFromFrame(
     },
   });
 
-  const parsed = JSON.parse(response.text ?? '{"items":[]}') as { items?: ExtractedItem[] };
-  return (parsed.items ?? []).filter(
-    (item) => typeof item.title === "string" && typeof item.category === "string",
-  );
+  const parsed = JSON.parse(response.text ?? '{"items":[]}') as { items?: unknown };
+  const items = Array.isArray(parsed.items) ? (parsed.items as ExtractedItem[]) : [];
+  return items
+    .filter(
+      (item) =>
+        item &&
+        typeof item === "object" &&
+        typeof item.title === "string" &&
+        item.title.trim() !== "" &&
+        typeof item.category === "string" &&
+        item.category.trim() !== "",
+    )
+    .slice(0, 10);
 }

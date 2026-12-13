@@ -7,11 +7,15 @@ const SELL_ATTRIBUTES: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    brand: { type: "string" },
-    model: { type: "string" },
+    brand: { type: "string", maxLength: 80 },
+    model: { type: "string", maxLength: 80 },
     condition: { type: "string", enum: ["new", "like-new", "good", "fair", "poor", "unknown"] },
     demand: { type: "string", enum: ["hot", "trending", "steady", "low"] },
-    reason: { type: "string", description: "One sentence on why buyers want it." },
+    reason: {
+      type: "string",
+      description: "One sentence on why buyers want it.",
+      maxLength: 300,
+    },
   },
 };
 

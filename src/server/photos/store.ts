@@ -6,6 +6,10 @@ import path from "node:path";
  * Photo storage port. Items keep photo URLs; the bytes live here. The file
  * adapter serves photos through /api/photos for development; production uses
  * a Cloud Storage bucket behind the same interface (and serves from it).
+ *
+ * URLs carry only a random file name, never the workspace, so a public
+ * listing photo reveals nothing about its owner. /api/photos decides who
+ * may see a photo (its owner, or anyone once the item is on sale).
  */
 export interface PhotoStore {
   save(workspaceId: string, jpeg: Buffer): Promise<string>;
@@ -13,6 +17,14 @@ export interface PhotoStore {
 }
 
 const FILE_PATTERN = /^[a-f0-9-]{36}\.jpg$/;
+
+export function photoUrl(file: string) {
+  return `/api/photos/${file}`;
+}
+
+export function isPhotoFileName(file: string) {
+  return FILE_PATTERN.test(file);
+}
 const WORKSPACE_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
 export class FilePhotoStore implements PhotoStore {
@@ -24,7 +36,7 @@ export class FilePhotoStore implements PhotoStore {
     const directory = path.join(this.root, workspaceId);
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(path.join(directory, file), jpeg);
-    return `/api/photos/${workspaceId}/${file}`;
+    return photoUrl(file);
   }
 
   async read(workspaceId: string, file: string) {

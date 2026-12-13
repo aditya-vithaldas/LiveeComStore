@@ -293,6 +293,11 @@ export function Scanner({ purposeId }: { purposeId: string }) {
         </nav>
         <h1 className={styles.title}>{purpose.name}</h1>
         <p className={styles.tagline}>{purpose.tagline}</p>
+        <p className={styles.privacy}>
+          Camera frames and your voice are sent to Google Gemini to identify items. Items and
+          photos are saved to a private workspace for this browser; photos become public only
+          when you list an item for sale.
+        </p>
       </header>
 
       <div className={styles.layout}>

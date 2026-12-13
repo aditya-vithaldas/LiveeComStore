@@ -41,6 +41,14 @@
   color: rgba(27, 26, 24, 0.68);
 }
 
+.privacy {
+  margin-top: 8px;
+  max-width: 62ch;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgba(27, 26, 24, 0.56);
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

@@ -6,6 +6,11 @@ import type { JsonSchema } from "./json-schema";
  * values; the gateway rejects those with a message the model can act on.
  * Returns a list of problems; empty means valid.
  */
+/** Hard caps regardless of schema, so a huge payload can't tie up the validator. */
+const MAX_ARRAY_ITEMS = 100;
+const MAX_OBJECT_KEYS = 50;
+const MAX_STRING_LENGTH = 2000;
+
 export function validate(value: unknown, schema: JsonSchema, path = "args"): string[] {
   const errors: string[] = [];
 
@@ -21,11 +26,18 @@ export function validate(value: unknown, schema: JsonSchema, path = "args"): str
         return errors;
       }
       const record = value as Record<string, unknown>;
+      if (Object.keys(record).length > MAX_OBJECT_KEYS) {
+        errors.push(`${path} has too many fields`);
+        return errors;
+      }
       for (const key of schema.required ?? []) {
         if (record[key] === undefined) errors.push(`${path}.${key} is required`);
       }
       for (const [key, child] of Object.entries(record)) {
-        const childSchema = schema.properties?.[key];
+        const childSchema =
+          schema.properties && Object.hasOwn(schema.properties, key)
+            ? schema.properties[key]
+            : undefined;
         if (!childSchema) {
           if (schema.additionalProperties === false) {
             errors.push(`${path}.${key} is not allowed`);
@@ -41,6 +53,15 @@ export function validate(value: unknown, schema: JsonSchema, path = "args"): str
         errors.push(`${path} must be an array`);
         return errors;
       }
+      const maxItems = Math.min(schema.maxItems ?? MAX_ARRAY_ITEMS, MAX_ARRAY_ITEMS);
+      if (value.length > maxItems) {
+        errors.push(`${path} must have at most ${maxItems} entries`);
+        return errors;
+      }
+      if (schema.minItems !== undefined && value.length < schema.minItems) {
+        errors.push(`${path} must have at least ${schema.minItems} entries`);
+        return errors;
+      }
       if (schema.items) {
         value.forEach((entry, index) => {
           errors.push(...validate(entry, schema.items!, `${path}[${index}]`));
@@ -51,8 +72,11 @@ export function validate(value: unknown, schema: JsonSchema, path = "args"): str
     case "string": {
       if (typeof value !== "string") {
         errors.push(`${path} must be a string`);
-      } else if (schema.maxLength !== undefined && value.length > schema.maxLength) {
-        errors.push(`${path} must be at most ${schema.maxLength} characters`);
+      } else {
+        const maxLength = Math.min(schema.maxLength ?? MAX_STRING_LENGTH, MAX_STRING_LENGTH);
+        if (value.length > maxLength) {
+          errors.push(`${path} must be at most ${maxLength} characters`);
+        }
       }
       break;
     }

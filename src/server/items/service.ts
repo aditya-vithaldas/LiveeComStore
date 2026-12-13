@@ -8,6 +8,13 @@ import type { Item, ItemPatch, ItemScope, NewItemInput } from "./types";
  * Item use cases shared by the tool gateway, the REST routes and workers.
  */
 
+/** Length caps for item text, whoever supplies it (model, scan or user). */
+export const ITEM_LIMITS = { title: 120, category: 60 } as const;
+
+function clampText(value: string, max: number) {
+  return value.trim().slice(0, max);
+}
+
 export type SightingResult = {
   item: Item;
   merged: boolean;
@@ -41,8 +48,8 @@ export async function recordSighting(
     id: randomUUID(),
     workspaceId: scope.workspaceId,
     purposeId: scope.purposeId,
-    title: input.title.trim(),
-    category: input.category.trim().toLowerCase(),
+    title: clampText(input.title, ITEM_LIMITS.title),
+    category: clampText(input.category, ITEM_LIMITS.category).toLowerCase(),
     status: "draft",
     attributes: input.attributes ?? {},
     photos: input.photos ?? [],

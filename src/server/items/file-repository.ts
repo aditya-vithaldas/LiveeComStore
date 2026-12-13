@@ -73,6 +73,13 @@ export class FileItemRepository implements ItemRepository {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
+  async findByPhoto(url: string) {
+    for (const item of (await this.load()).values()) {
+      if (item.photos.includes(url)) return item;
+    }
+    return null;
+  }
+
   async get(workspaceId: string, id: string) {
     const item = (await this.load()).get(id);
     return item && item.workspaceId === workspaceId ? item : null;

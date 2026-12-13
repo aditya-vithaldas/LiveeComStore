@@ -107,7 +107,7 @@ export function mergeSighting(existing: Item, input: NewItemInput) {
   const moreSpecific = tokenize(input.title).size > tokenize(existing.title).size;
   const title =
     moreSpecific && input.confidence >= existing.confidence * 0.9
-      ? input.title.trim()
+      ? input.title.trim().slice(0, 120)
       : existing.title;
 
   return {

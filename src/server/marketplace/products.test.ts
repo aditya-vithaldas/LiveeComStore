@@ -15,7 +15,7 @@ function item(overrides: Partial<Item> = {}): Item {
     category: "electronics",
     status: "listed",
     attributes: { brand: "Sony", condition: "good" },
-    photos: ["/api/photos/w/1.jpg"],
+    photos: ["/api/photos/00000000-0000-0000-0000-000000000001.jpg"],
     confidence: 0.9,
     sightings: 2,
     enrichment: {},
@@ -35,7 +35,7 @@ describe("itemToStoreProduct", () => {
     assert.equal(product?.brand, "Sony");
     assert.equal(product?.price, 120);
     assert.equal(product?.inventory, 1);
-    assert.equal(product?.image, "/api/photos/w/1.jpg");
+    assert.equal(product?.image, "/api/photos/00000000-0000-0000-0000-000000000001.jpg");
     assert.ok(product?.tags.includes("preloved"));
     assert.deepEqual(product?.attributes[0], { label: "Condition", value: "Good" });
   });

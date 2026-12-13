@@ -23,7 +23,11 @@ export function addItemTool(attributesSchema: JsonSchema): ToolSpec {
             description: "Short specific name, e.g. 'Sony WH-1000XM4 headphones'.",
             maxLength: 120,
           },
-          category: { type: "string", description: "Broad category, e.g. electronics." },
+          category: {
+            type: "string",
+            description: "Broad category, e.g. electronics.",
+            maxLength: 60,
+          },
           confidence: {
             type: "number",
             minimum: 0,
@@ -34,6 +38,8 @@ export function addItemTool(attributesSchema: JsonSchema): ToolSpec {
           box: {
             type: "array",
             items: { type: "integer", minimum: 0, maximum: 1000 },
+            minItems: 4,
+            maxItems: 4,
             description:
               "Where the object is in the latest camera frame: [ymin, xmin, ymax, xmax] scaled 0-1000. Used to crop its photo.",
           },
@@ -54,9 +60,9 @@ export const UPDATE_ITEM_TOOL: ToolSpec = {
       type: "object",
       additionalProperties: false,
       properties: {
-        itemId: { type: "string" },
+        itemId: { type: "string", maxLength: 64 },
         title: { type: "string", maxLength: 120 },
-        category: { type: "string" },
+        category: { type: "string", maxLength: 60 },
         attributes: { type: "object" },
       },
       required: ["itemId"],
@@ -72,7 +78,7 @@ export const REMOVE_ITEM_TOOL: ToolSpec = {
     parametersJsonSchema: {
       type: "object",
       additionalProperties: false,
-      properties: { itemId: { type: "string" } },
+      properties: { itemId: { type: "string", maxLength: 64 } },
       required: ["itemId"],
     },
   },
@@ -100,7 +106,7 @@ export const STOP_SESSION_TOOL: ToolSpec = {
     parametersJsonSchema: {
       type: "object",
       additionalProperties: false,
-      properties: { reason: { type: "string" } },
+      properties: { reason: { type: "string", maxLength: 200 } },
     },
   },
 };

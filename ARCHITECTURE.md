@@ -36,7 +36,9 @@ gateway, item store, jobs and connectors are shared.
    the handler and writes an audit line. Model-recoverable errors go back as
    `{ error }` so the model can correct itself.
 4. **One item model.** Fixed columns plus purpose-specific `attributes`.
-   Every query is scoped to a workspace.
+   Every query is scoped to a workspace. Until sign-in exists, each browser
+   gets its own private workspace from an HttpOnly cookie (`src/proxy.ts`);
+   only a hash of it is stored. See [SECURITY.md](SECURITY.md).
 5. **Repeat sightings merge.** The camera sees the same object in many
    frames; `dedupe.ts` matches by embedding when available, else by title
    tokens within a category, and never across a brand/model/room conflict.
@@ -66,6 +68,8 @@ gateway, item store, jobs and connectors are shared.
 | `src/server/photos/` | Photo crops from camera frames (Gemini 0–1000 boxes) and the photo store |
 | `src/server/marketplace/` | Listed items as store products for the pre-loved department |
 | `src/components/scan/` | Scanner UI shared by camera purposes |
+| `src/server/security.ts` | Same-origin check, rate limits, body size caps for every API route |
+| `src/proxy.ts` | Issues the per-browser workspace cookie |
 | `db/schema.sql` | Target Postgres + pgvector schema |
 
 ## Adding a purpose

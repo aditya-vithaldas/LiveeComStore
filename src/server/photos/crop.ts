@@ -44,9 +44,16 @@ export function boxToCropRect(
   };
 }
 
+/**
+ * Largest frame decoded, in pixels (about 8000 × 5000). A small JPEG can
+ * declare huge dimensions; without a cap it would be decoded into gigabytes
+ * of memory.
+ */
+export const MAX_INPUT_PIXELS = 40_000_000;
+
 /** Crop a JPEG frame to a box (or keep the whole frame) and normalise size. */
 export async function cropFrame(jpeg: Buffer, box?: Box2d | null, maxEdge = 800): Promise<Buffer> {
-  const image = sharp(jpeg).rotate();
+  const image = sharp(jpeg, { limitInputPixels: MAX_INPUT_PIXELS }).rotate();
   const { width = 0, height = 0 } = await image.metadata();
   const rect = box && width && height ? boxToCropRect(box, width, height) : null;
 

@@ -7,10 +7,10 @@ const INVENTORY_ATTRIBUTES: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    room: { type: "string" },
-    brand: { type: "string" },
-    model: { type: "string" },
-    quantity: { type: "integer", minimum: 1 },
+    room: { type: "string", maxLength: 60 },
+    brand: { type: "string", maxLength: 80 },
+    model: { type: "string", maxLength: 80 },
+    quantity: { type: "integer", minimum: 1, maximum: 10000 },
     condition: { type: "string", enum: ["new", "like-new", "good", "fair", "poor", "unknown"] },
   },
 };

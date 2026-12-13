@@ -7,9 +7,9 @@ const DECLUTTER_ATTRIBUTES: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    room: { type: "string" },
+    room: { type: "string", maxLength: 60 },
     decision: { type: "string", enum: ["keep", "sell", "donate", "recycle", "undecided"] },
-    note: { type: "string" },
+    note: { type: "string", maxLength: 300 },
   },
 };
 
